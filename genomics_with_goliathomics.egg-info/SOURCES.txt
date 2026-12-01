@@ -1,0 +1,13 @@
+LICENSE
+README.md
+course_lab.py
+pyproject.toml
+genomics_with_goliathomics.egg-info/PKG-INFO
+genomics_with_goliathomics.egg-info/SOURCES.txt
+genomics_with_goliathomics.egg-info/dependency_links.txt
+genomics_with_goliathomics.egg-info/requires.txt
+genomics_with_goliathomics.egg-info/top_level.txt
+tests/test_drift.py
+tests/test_live_lab.py
+tests/test_modules.py
+tests/test_structure.py
