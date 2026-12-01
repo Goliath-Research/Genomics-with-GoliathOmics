@@ -56,7 +56,14 @@ def test_choose_covers_every_modality_and_procedure():
         assert m03.load_diagram(plan["study"]).startswith("flowchart TD\n")
     assert m03.choose("rnaseq")["profile"] == "rnaseq_research"
     assert m03.choose("methylation", "cfdna_emseq_targeted")["fragmentomics"] is True
+    assert m03.choose("methylation", "cfdna_wgbs_plasma")["molecular_class"] == "cfDNA"
+    assert m03.choose("methylation", "buffy_wgbs_linear_gene_fc")["molecular_class"] == "gDNA"
     assert m03.choose("methylation", "plant_wgbs_gene_fc")["non_cpg_cap_opened"] is True
+    assert m03.ANALYTE_SWITCHES["cfdna"]["molecular_class"] == "cfDNA"
+    assert m03.ANALYTE_SWITCHES["buffy_coat"]["molecular_class"] == "gDNA"
+    assert m03.ANALYTE_SWITCHES["tissue"]["molecular_class"] == "gDNA"
+    assert m03.ANALYTE_SWITCHES["plant_tissue"]["molecular_class"] == "gDNA"
+    assert m03.ANALYTE_SWITCHES["combined"]["molecular_class"] == "mixed"
     with pytest.raises(ValueError):
         m03.choose("methylation", "cfdna_wgbs_plasma", analyte="buffy_coat")
     with pytest.raises(ValueError):

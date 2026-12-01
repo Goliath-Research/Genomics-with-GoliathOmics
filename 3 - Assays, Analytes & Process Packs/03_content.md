@@ -158,19 +158,30 @@ flowchart TD
 
 ## 3.3 Analytes
 
-The analyte is the sample matrix. It fills in defaults the operator did not set (it never
+The analyte (`primary_analyte`) is the **physical specimen matrix**, not a generic nucleic-acid
+label or a downstream tumor inference. It fills in defaults the operator did not set (it never
 overrides an explicit value):
 
-| Step | `cfdna` | `buffy_coat` | `plant_tissue` |
-|---|---|---|---|
-| Alignment QC | fragmentomics + guardrails + bisulfite QC | guardrails + bisulfite QC | guardrails (min mapping 0.90), non-CpG cap opened |
-| Fragmentomics | enabled (WPS + end motifs) | off | off |
-| Extraction QC | CHG/CHH caps 0.02 | caps 0.02 | caps lifted to 1.0 (plant non-CG is biology) |
-| Cell deconvolution | Houseman or HiTIMED plasma tree | Houseman or HiTIMED immune | not applicable |
+| Step | `cfdna` | `buffy_coat` | `tissue` | `plant_tissue` |
+|---|---|---|---|---|
+| Molecular class | `cfDNA` (plasma cell-free DNA) | `gDNA` (leukocyte genomic DNA) | `gDNA` (fresh/frozen/FFPE solid tissue genomic DNA) | `gDNA` (plant genomic DNA) |
+| Alignment QC | fragmentomics + guardrails + bisulfite QC | guardrails + bisulfite QC | guardrails (min mapping 0.90) + bisulfite QC | guardrails (min mapping 0.90), non-CpG cap opened |
+| Fragmentomics | enabled (WPS + end motifs) | off | off | off |
+| Extraction QC | CHG/CHH caps 0.02 | caps 0.02 | caps 0.02 | caps lifted to 1.0 (plant non-CG is biology) |
+| Cell deconvolution | Houseman or HiTIMED plasma tree | Houseman or HiTIMED immune | HiTIMED tumor/immune/stromal tree | not applicable |
+| Derived tumor signal | `ctDNA` inferred downstream (`tumor_fraction`, fragmentomics, MHL) | none (host immune) | tumor purity / compartment fraction | not applicable |
 
-Source: the "What each analyte enables" table in `docs/ANALYTE_PROFILES.md`. `combined` (used by
-this course's cell-line sample) gets bisulfite QC defaults only. The study's analyte must match the
-procedure's `analyteExpectation`.
+Source: the "What each analyte enables" table in `docs/ANALYTE_PROFILES.md`. `combined`
+(`molecular_class: mixed`, used by this course's cell-line sample) gets bisulfite QC defaults only.
+The study's analyte must match the procedure's `analyteExpectation`.
+
+**Why `gDNA` and `ctDNA` are not `primary_analyte` values:**
+- `buffy_coat`, `tissue`, and `plant_tissue` are all genomic DNA (`molecular_class: gDNA`), but they
+  cannot be collapsed into one analyte because they require different QC guardrails and deconvolution
+  models (leukocyte immune subtree vs. solid-tissue tumor/stromal tree vs. plant non-CpG biology).
+- `ctDNA` (circulating tumor DNA) is a biological sub-fraction *inside* plasma `cfdna`, not a
+  separate tube or sample matrix. In oncology studies, `primary_analyte` stays `cfdna`, and GoliathAlign
+  plus downstream fragmentomics, MHL, and differential methylation infer the ctDNA signal directly.
 
 ## 3.4 Techniques (assay procedures)
 

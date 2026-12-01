@@ -106,16 +106,21 @@ PROCEDURES = {
 }
 
 ANALYTE_SWITCHES = {
-    "cfdna": {"fragmentomics": True, "max_chh_chg": 0.02, "non_cpg_cap_opened": False,
-              "cell_deconvolution": "Houseman or HiTIMED plasma tree"},
-    "buffy_coat": {"fragmentomics": False, "max_chh_chg": 0.02, "non_cpg_cap_opened": False,
-                   "cell_deconvolution": "Houseman or HiTIMED immune subtree"},
-    "tissue": {"fragmentomics": False, "max_chh_chg": 0.02, "non_cpg_cap_opened": False,
-               "cell_deconvolution": "HiTIMED tumor/immune/stromal tree"},
-    "plant_tissue": {"fragmentomics": False, "max_chh_chg": 1.0, "non_cpg_cap_opened": True,
-                     "cell_deconvolution": "not applicable"},
-    "combined": {"fragmentomics": False, "max_chh_chg": None, "non_cpg_cap_opened": False,
-                 "cell_deconvolution": "profile decides"},
+    "cfdna": {"molecular_class": "cfDNA", "fragmentomics": True, "max_chh_chg": 0.02, "non_cpg_cap_opened": False,
+              "cell_deconvolution": "Houseman or HiTIMED plasma tree",
+              "derived_tumor_signal": "ctDNA inferred downstream (tumor_fraction, fragmentomics, MHL)"},
+    "buffy_coat": {"molecular_class": "gDNA", "fragmentomics": False, "max_chh_chg": 0.02, "non_cpg_cap_opened": False,
+                   "cell_deconvolution": "Houseman or HiTIMED immune subtree",
+                   "derived_tumor_signal": "none (host immune gDNA)"},
+    "tissue": {"molecular_class": "gDNA", "fragmentomics": False, "max_chh_chg": 0.02, "non_cpg_cap_opened": False,
+               "cell_deconvolution": "HiTIMED tumor/immune/stromal tree",
+               "derived_tumor_signal": "tumor purity / compartment fraction (HiTIMED)"},
+    "plant_tissue": {"molecular_class": "gDNA", "fragmentomics": False, "max_chh_chg": 1.0, "non_cpg_cap_opened": True,
+                     "cell_deconvolution": "not applicable",
+                     "derived_tumor_signal": "not applicable"},
+    "combined": {"molecular_class": "mixed", "fragmentomics": False, "max_chh_chg": None, "non_cpg_cap_opened": False,
+                 "cell_deconvolution": "profile decides",
+                 "derived_tumor_signal": "profile decides"},
 }
 
 
