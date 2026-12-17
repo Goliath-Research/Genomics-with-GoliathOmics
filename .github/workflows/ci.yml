@@ -16,7 +16,7 @@ concurrency:
 jobs:
   offline:
     name: Guides, notebooks and drift tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
 
   lab:
     name: PostgreSQL 19 lab + local portal
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
