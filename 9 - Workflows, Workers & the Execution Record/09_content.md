@@ -36,9 +36,9 @@ sample.
 
 GoliathApp ships a generic renderer (`goliath-cfg render-mermaid` / `python3 -m domain.mermaid`)
 that converts any `*.program.json` into a Mermaid flowchart without knowing anything about omics.
-GoliathOmics publishes all 41 rendered workflow diagrams in the
+GoliathOmics publishes all 43 rendered workflow diagrams in the
 [DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/), and this
-course ships all 41 standalone `.mmd` files in [`diagrams/`](../diagrams/README.md).
+course ships all 43 standalone `.mmd` files in [`diagrams/`](../diagrams/README.md).
 
 Below is the full **`SamplePrepPipeline`** graph (`diagrams/sample_prep.mmd`) that compiles into
 `wf.workflow_node` and `wf.workflow_edge` in the lab database:

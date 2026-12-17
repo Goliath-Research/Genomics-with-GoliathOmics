@@ -2,21 +2,25 @@
 
 *Enterprise Platforms with GoliathApp · Course 2 · Goliath Research Academy*
 
-> **Status (Nov 2026).** All twelve module guides, the Marimo notebooks for Modules 3–8 and 10,
+> **Status (Dec 2026).** All twelve module guides, the Marimo notebooks for Modules 3–8 and 10,
 > and the lab are written. The lab is a disposable PostgreSQL 19 database seeded with the
 > official GoliathApp and GoliathOmics apply and seed scripts, plus the GoliathApp portal run
 > locally in dev mode. It was verified end to end on PostgreSQL 19 with the portal: navigation
 > and the semantic lists show the public ENA rows. The lab pins GoliathApp and GoliathOmics `main`
-> commits that include the merged history work: GoliathApp #109–#112 (ledgers, Meta object
-> history, run history and retention, e-signatures) and #113 (UTC timestamps), and GoliathOmics
-> #113 and #115 (catalog kinds, omics permissions), #116 (clinical record history) and #117 (UTC
-> timestamps). Module 12 teaches those features and checks for each one before using it. The only biological data is public ENA run
-> SRR28293403 (HG00621). GoliathOmics is not FDA-cleared or approved, and this course does not
-> claim it complies with 21 CFR Part 11.
+> commits that include the merged history work (GoliathApp #109–#113 and GoliathOmics
+> #113–#119: ledgers, Meta object history, run history and retention, e-signatures, UTC
+> timestamps, catalog kinds, omics permissions, and clinical record history), GoliathApp's
+> OpenBao-backed secrets/Transit key providers and G1 field-level encryption (refusing local key
+> providers in production), and GoliathOmics' Nanopore bacterial methylome workflow plus
+> HIPAA-aligned technical safeguards and leak review (`PR-G`). Module 12 teaches the history and
+> security-safeguard boundaries. The only biological data is public ENA run SRR28293403 (HG00621).
+> GoliathOmics is built with HIPAA-aligned technical safeguards, which is not a HIPAA compliance
+> claim or certification; GoliathOmics is not FDA-cleared or approved, and this course does not
+> claim it complies with 21 CFR Part 11 or HIPAA.
 
 **Delivery format:** module reference guides (`NN_content.md`), Marimo notebooks where a concept
 is clearer when you can change it, generated [Mermaid workflow diagrams](diagrams/README.md) for all
-41 GoliathOmics DomainPrograms (matching the published [GoliathOmics DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/)),
+43 GoliathOmics DomainPrograms (matching the published [GoliathOmics DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/)),
 SQL lab scripts, and pytest checks.
 
 ## Prerequisites
@@ -44,8 +48,8 @@ flowchart TD
 ## Learning outcomes
 
 1. Explain what a child application adds to GoliathApp and why GoliathApp knows nothing about omics.
-2. Describe every documented GoliathOmics scenario: methylation, RNA-seq and proteomics
-   modalities; buffy coat, cfDNA, tissue, plant tissue and combined analytes; the eight assay
+2. Describe every documented GoliathOmics scenario: methylation (bisulfite/enzymatic and Nanopore native base-modification `--mod-bam`), RNA-seq and proteomics
+   modalities; buffy coat, cfDNA, tissue, plant tissue, bacterial isolate and combined analytes; the nine assay
    procedures; and the application packs.
 3. Read FASTQ, SAM/BAM, methylation calls, count matrices and proteomics reports, and the shared
    feature-store contract.

@@ -21,8 +21,8 @@ switches on. Methylation is the worked example; RNA-seq and proteomics use the s
 | Layer | Question it answers | Operator field | Where it lives | Values today |
 |---|---|---|---|---|
 | **Modality** (process pack) | What molecule is measured? | `regulatory.primary_modality` | Profile and study; enforced by `workflow_engine/domain/modality_gate.py` | `methylation`, `rnaseq`, `proteomics` |
-| **Analyte** | What sample matrix? | `regulatory.primary_analyte` | `workflow_engine/domain/analytes/*.analyte.json` → `cfg.analyte` | `buffy_coat`, `cfdna`, `tissue`, `plant_tissue`, `combined` |
-| **Technique** (assay procedure) | How was the library made and scored? | `pipelineProcedure` (`libraryProtocol` inside) | `workflow_engine/domain/profiles/procedures/*.procedure.json` → `cfg.assay_procedure` | 8 methylation procedures; `libraryProtocol` ∈ `wgbs_linear`, `wgbs_pangenome`, `epi_gbs`, `emseq_targeted` |
+| **Analyte** | What sample matrix? | `regulatory.primary_analyte` | `workflow_engine/domain/analytes/*.analyte.json` → `cfg.analyte` | `buffy_coat`, `cfdna`, `tissue`, `plant_tissue`, `bacterial_isolate`, `combined` |
+| **Technique** (assay procedure) | How was the library made and scored? | `pipelineProcedure` (`libraryProtocol` inside) | `workflow_engine/domain/profiles/procedures/*.procedure.json` → `cfg.assay_procedure` | 9 methylation procedures; `libraryProtocol` ∈ `wgbs_linear`, `wgbs_pangenome`, `epi_gbs`, `emseq_targeted`, `nanopore_native` |
 | **Application pack** | Which disease or trait, which cohorts? | project manifest + small `actionConfig` overlay | `docs/examples/samd/*` | Alzheimer cfDNA, plant abiotic stress, prostate cancer options catalog |
 
 There is no disease table. A disease or trait study is an *application pack*: cohorts,
@@ -32,7 +32,7 @@ patient-disjoint partitions and an overlay on a procedure that already exists.
 
 | Modality | SamplePrep program | Front end | Output seam | Study program | Profile |
 |---|---|---|---|---|---|
-| Methylation | `sample_prep.program.json` (+ `_emseq`, `_epigbs`, `_remediate`) | Bisulfite/enzymatic alignment (4 paths, Module 5) → extraction | per-chromosome `{chr}-CG.h5` | `study_validation_lifecycle` | `samd_research` and others |
+| Methylation | `sample_prep.program.json` (+ `_emseq`, `_epigbs`, `_remediate`, `_nanopore`) | Bisulfite/enzymatic or Nanopore long-read alignment (`modBAM`) → extraction | per-chromosome `{chr}-CG.h5` (or `{contig}-{m6A,m4C,5mC}.h5`) | `study_validation_lifecycle` (or `bacterial_methylome_study_lifecycle`) | `samd_research` and others |
 | RNA-seq | `sample_prep_rnaseq.program.json` | STAR (`pbrun rna_fq2bam`) **or** kallisto (`actionConfig.rna_align.quant_mode`) | `{sample_id}.expression.h5` (`gene_id`, `count`, `tpm`) | `rnaseq_study_lifecycle` (`pipeline.rna_de_select`) | `rnaseq_research` |
 | Proteomics | `sample_prep_proteomics.program.json` | DIA-NN (`dia`, optional Prosit rescoring), Sage (`dda`, CPU), or panel ingest (`panel`: Olink NPX, SomaScan RFU) via `actionConfig.proteomics_quant.ingest_mode`; Casanovo de novo as a complement | `abundance.h5` | `proteomics_study_lifecycle` (`pipeline.protein_de_select`) | `proteomics_research` |
 
@@ -41,13 +41,13 @@ and stability analysis downstream are the same code. Bisulfite QC and blood cell
 not apply to them; their QC gates on mapping/pseudoalignment rate and genes detected
 (`sample.rna_qc`) or proteomics QC.
 
-In the lab, `wf.workflow_def` holds all seven deployed definitions:
-`SamplePrepPipeline`, `SamplePrepRemediationPipeline`, `SamplePrepRnaSeqPipeline`,
-`SamplePrepProteomicsPipeline`, `StudyValidationLifecycle`, `RnaSeqStudyLifecycle`,
-`ProteomicsStudyLifecycle`.
+In the lab, `wf.workflow_def` holds the deployed workflow definitions (`SamplePrepPipeline`,
+`SamplePrepRemediationPipeline`, `SamplePrepNanoporePipeline`, `SamplePrepRnaSeqPipeline`,
+`SamplePrepProteomicsPipeline`, `StudyValidationLifecycle`, `BacterialMethylomeStudyLifecycle`,
+`RnaSeqStudyLifecycle`, `ProteomicsStudyLifecycle`).
 
 Rather than reading raw JSON to compare modalities, inspect their generated Mermaid flowcharts
-(all 41 exported in [`diagrams/`](../diagrams/README.md) and published at
+(all 43 exported in [`diagrams/`](../diagrams/README.md) and published at
 [GoliathOmics DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/sample-prep/)).
 Notice how RNA-seq and proteomics share the exact same `FOREACH samples → branch on config → QC gate → archive or fail` shape as methylation (`SamplePrepPipeline`, shown in full in Module 9):
 
@@ -162,23 +162,23 @@ The analyte (`primary_analyte`) is the **physical specimen matrix**, not a gener
 label or a downstream tumor inference. It fills in defaults the operator did not set (it never
 overrides an explicit value):
 
-| Step | `cfdna` | `buffy_coat` | `tissue` | `plant_tissue` |
-|---|---|---|---|---|
-| Molecular class | `cfDNA` (plasma cell-free DNA) | `gDNA` (leukocyte genomic DNA) | `gDNA` (fresh/frozen/FFPE solid tissue genomic DNA) | `gDNA` (plant genomic DNA) |
-| Alignment QC | fragmentomics + guardrails + bisulfite QC | guardrails + bisulfite QC | guardrails (min mapping 0.90) + bisulfite QC | guardrails (min mapping 0.90), non-CpG cap opened |
-| Fragmentomics | enabled (WPS + end motifs) | off | off | off |
-| Extraction QC | CHG/CHH caps 0.02 | caps 0.02 | caps 0.02 | caps lifted to 1.0 (plant non-CG is biology) |
-| Cell deconvolution | Houseman or HiTIMED plasma tree | Houseman or HiTIMED immune | HiTIMED tumor/immune/stromal tree | not applicable |
-| Derived tumor signal | `ctDNA` inferred downstream (`tumor_fraction`, fragmentomics, MHL) | none (host immune) | tumor purity / compartment fraction | not applicable |
+| Step | `cfdna` | `buffy_coat` | `tissue` | `plant_tissue` | `bacterial_isolate` |
+|---|---|---|---|---|---|
+| Molecular class | `cfDNA` (plasma cell-free DNA) | `gDNA` (leukocyte genomic DNA) | `gDNA` (fresh/frozen/FFPE solid tissue genomic DNA) | `gDNA` (plant genomic DNA) | `gDNA` (prokaryotic isolate genomic DNA) |
+| Alignment QC | fragmentomics + guardrails + bisulfite QC | guardrails + bisulfite QC | guardrails (min mapping 0.90) + bisulfite QC | guardrails (min mapping 0.90), non-CpG cap opened | `MetricsFamily.NANOPORE_LINEAR` (min mapping 0.90; bisulfite/paired-end checks disabled) |
+| Fragmentomics | enabled (WPS + end motifs) | off | off | off | off |
+| Extraction QC | CHG/CHH caps 0.02 | caps 0.02 | caps 0.02 | caps lifted to 1.0 (plant non-CG is biology) | `expected_contexts: ["m6A", "m4C", "5mC"]`; mammalian caps lifted |
+| Cell deconvolution | Houseman or HiTIMED plasma tree | Houseman or HiTIMED immune | HiTIMED tumor/immune/stromal tree | not applicable | not applicable (`pipeline.bacterial_motif_compare` instead) |
+| Derived tumor signal | `ctDNA` inferred downstream (`tumor_fraction`, fragmentomics, MHL) | none (host immune) | tumor purity / compartment fraction | not applicable | not applicable (RM motifs / phasevarions) |
 
 Source: the "What each analyte enables" table in `docs/ANALYTE_PROFILES.md`. `combined`
 (`molecular_class: mixed`, used by this course's cell-line sample) gets bisulfite QC defaults only.
 The study's analyte must match the procedure's `analyteExpectation`.
 
 **Why `gDNA` and `ctDNA` are not `primary_analyte` values:**
-- `buffy_coat`, `tissue`, and `plant_tissue` are all genomic DNA (`molecular_class: gDNA`), but they
-  cannot be collapsed into one analyte because they require different QC guardrails and deconvolution
-  models (leukocyte immune subtree vs. solid-tissue tumor/stromal tree vs. plant non-CpG biology).
+- `buffy_coat`, `tissue`, `plant_tissue`, and `bacterial_isolate` are all genomic DNA (`molecular_class: gDNA`), but they
+  cannot be collapsed into one analyte because they require different QC guardrails and downstream
+  models (leukocyte immune subtree vs. solid-tissue tumor/stromal tree vs. plant non-CpG biology vs. bacterial `m6A`/`m4C`/`5mC` motif biology).
 - `ctDNA` (circulating tumor DNA) is a biological sub-fraction *inside* plasma `cfdna`, not a
   separate tube or sample matrix. In oncology studies, `primary_analyte` stays `cfdna`, and GoliathAlign
   plus downstream fragmentomics, MHL, and differential methylation infer the ctDNA signal directly.
@@ -195,10 +195,12 @@ The study's analyte must match the procedure's `analyteExpectation`.
 | `cfdna_emseq_targeted` | `cfdna` | `emseq_targeted` | enzymatic conversion, panel BED |
 | `cfdna_emseq_mhl_survival` | `cfdna` | `emseq_targeted` | methylation haplotype load + Cox |
 | `plant_wgbs_gene_fc` | `plant_tissue` | `wgbs_linear` | plant lifecycle |
+| `bacterial_ont_linear_motif` | `bacterial_isolate` | `nanopore_native` | Nanopore `modBAM` → `GoliathExtractor --mod-bam` → motif profiling |
 
 Each procedure file also names its `samplePrepProgram` and `lifecycleProgram`. cfDNA procedures use
 `study_validation_lifecycle_no_deconv` (no blood cell deconvolution), EM-Seq uses
-`sample_prep_emseq`, the plant procedure uses `plant_stress_study_lifecycle`.
+`sample_prep_emseq`, the plant procedure uses `plant_stress_study_lifecycle`, and the bacterial
+ONT procedure uses `sample_prep_nanopore` and `bacterial_methylome_study_lifecycle`.
 
 `epi_gbs` (reduced-representation bisulfite for plants) runs `sample_prep_epigbs.program.json`,
 which aligns with `sample.docker_align`.
@@ -230,11 +232,11 @@ from ordinary DNA sequencing:
 1. In `psql`, list the catalog rows behind each layer:
 
    ```sql
-   SELECT name, status FROM cfg.analyte ORDER BY 1;                 -- 5 rows, all published
-   SELECT name FROM cfg.assay_procedure ORDER BY 1;                 -- 8 rows
+   SELECT name, status FROM cfg.analyte ORDER BY 1;                 -- 6 rows, all published
+   SELECT name FROM cfg.assay_procedure ORDER BY 1;                 -- 9 rows
    SELECT name FROM cfg.pipeline_profile WHERE name LIKE '%research' ORDER BY 1;
    -- proteomics_research, rnaseq_research, samd_research
-   SELECT name FROM wf.workflow_def ORDER BY 1;                      -- 7 rows
+   SELECT name FROM wf.workflow_def ORDER BY 1;
    ```
 
 2. Open the notebook: `marimo edit "3 - Assays, Analytes & Process Packs/03_in_silico_bisulfite.py"`.

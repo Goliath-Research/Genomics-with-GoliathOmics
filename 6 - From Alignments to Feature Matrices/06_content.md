@@ -14,15 +14,19 @@ contract each modality hands to the study lifecycle.
 
 ## 6.1 Methylation extraction
 
-For each cytosine, count reads that show C (methylated) and T (unmethylated). Filters decide which
-reads and bases count. GoliathExtractor (a MethylDackel fork, MIT) defaults: CpG always; MAPQ ≥ 30;
-base quality (Phred) ≥ 20; coverage ≥ 4; CHG/CHH only with `-G` / `-H`. M-bias (biased calls near
-read ends) and strand handling are the classic pitfalls.
+For bisulfite runs, each cytosine counts reads showing C (methylated) vs T (unmethylated). For
+native Nanopore `modBAM` runs (`bacterial_ont_linear_motif`), modification probabilities are read
+directly from SAM/BAM `MM`/`ML` tags without chemical conversion. **GoliathExtractor** (an
+independent dual-mode native C extractor for DNA methylation and microbial gDNA, MIT — *not* a
+fork of MethylDackel) supports both bisulfite (CG always, MAPQ ≥ 30, Phred ≥ 20, coverage ≥ 4;
+CHG/CHH with `-G`/`-H`) and direct HTSlib `--mod-bam` extraction (`m6A`, `m4C`, `5mC`, `5hmC`)
+into Zstd HDF5. M-bias (biased calls near read ends) and strand handling are classic pitfalls.
 
 | Action | Path | Outputs in `sampleDir` |
 |---|---|---|
 | `sample.methyl_extract` | linear and stock pangenome | `{chr}-CG.h5`, optional `{chr}-CG.patterns.h5`, `{sample_id}.extraction_manifest.json`, `{sample_id}.timing.json` |
 | `sample.methylgrapher_wgbs_extract` | WGBS pangenome | same contract |
+| `sample.goliath_mod_extract` | `nanopore_linear` (`--mod-bam`) | `{contig}-{m6A,m4C,5mC}.h5`, `{sample_id}.extraction_manifest.json` (plus `GoliathAlign MojoMotifProfile` `motifs.h5`) |
 
 The per-position records follow the `MethylSample` layout used by `methyl_utils`
 (`pos`, `mC`, `uC`, …). From them: **beta** = mC / (mC + uC) where coverage passes; **CpG-weighted
