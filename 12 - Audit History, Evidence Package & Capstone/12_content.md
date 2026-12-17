@@ -13,7 +13,13 @@
 > still checks for the feature first and says SKIP on an older pin.
 
 > **Claim boundary.** You are assembling evidence *toward* 21 CFR Part 11 and a premarket
-> submission. Nothing here makes GoliathOmics "Part 11 compliant" or cleared.
+> submission. Nothing here makes GoliathOmics "Part 11 compliant", "HIPAA compliant", or cleared.
+> On the security side, GoliathApp and GoliathOmics now implement HIPAA-aligned technical safeguards
+> (OpenBao Transit/KV key providers refusing local keys in production, G1 AES-256-GCM restricted-field
+> encryption, client-side `GLTHENC1` object encryption, `portal.access_audit` read auditing, automated
+> leak review, and a gated production rollout guide)—but software safeguards alone are not a HIPAA
+> compliance claim; written risk analysis, policies, workforce training, BAAs/DUAs, and owner-gated
+> rollout remain organizational prerequisites.
 
 ## Goal
 

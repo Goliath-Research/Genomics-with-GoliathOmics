@@ -152,8 +152,8 @@ flowchart TD
 
 Additional modality and assay lifecycle diagrams live in `diagrams/` (`study_validation_lifecycle_no_deconv.mmd`,
 `study_validation_lifecycle_residual.mmd`, `study_validation_mhl_survival.mmd`,
-`plant_stress_study_lifecycle.mmd`, `rnaseq_study_lifecycle.mmd`, `proteomics_study_lifecycle.mmd`,
-and `samd_pivotal.mmd`).
+`plant_stress_study_lifecycle.mmd`, `bacterial_methylome_study_lifecycle.mmd`,
+`rnaseq_study_lifecycle.mmd`, `proteomics_study_lifecycle.mmd`, and `samd_pivotal.mmd`).
 
 ## 10.2 The claim gate is code
 

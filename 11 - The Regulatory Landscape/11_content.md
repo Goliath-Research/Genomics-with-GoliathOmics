@@ -10,8 +10,13 @@ and scaffold, not a filed submission.
 > this course never says otherwise. It teaches what the rules ask for and how platform controls
 > can produce evidence toward them.
 
-> **510(k), not "501(k)".** The premarket notification program is named after section 510(k) of
-> the Federal Food, Drug, and Cosmetic Act and implemented in 21 CFR Part 807 Subpart E.
+* **Clinical vs operational safeguards.** Software technical safeguards (GoliathApp's OpenBao
+  Transit/KV key providers, fail-closed production policy, G1 field-level AES-256-GCM encryption,
+  plus GoliathOmics' client-side `GLTHENC1` file encryption, read auditing, automated leak review,
+  and gated production rollout guide) are **HIPAA-aligned safeguards—not a HIPAA compliance claim
+  or certification**. Full HIPAA compliance also requires a written risk analysis, policies and
+  Privacy/Security Officers, workforce training, executed BAAs/DUAs where applicable, and an
+  owner-gated rollout.
 
 ## Goal
 

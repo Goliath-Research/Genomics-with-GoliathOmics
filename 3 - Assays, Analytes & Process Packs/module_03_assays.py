@@ -103,6 +103,7 @@ PROCEDURES = {
     "cfdna_emseq_targeted": ("cfdna", "emseq_targeted", "sample_prep_emseq", "study_validation_lifecycle_no_deconv"),
     "cfdna_emseq_mhl_survival": ("cfdna", "emseq_targeted", "sample_prep_emseq", "study_validation_mhl_survival"),
     "plant_wgbs_gene_fc": ("plant_tissue", "wgbs_linear", "sample_prep", "plant_stress_study_lifecycle"),
+    "bacterial_ont_linear_motif": ("bacterial_isolate", "nanopore_native", "sample_prep_nanopore", "bacterial_methylome_study_lifecycle"),
 }
 
 ANALYTE_SWITCHES = {
@@ -121,6 +122,9 @@ ANALYTE_SWITCHES = {
     "combined": {"molecular_class": "mixed", "fragmentomics": False, "max_chh_chg": None, "non_cpg_cap_opened": False,
                  "cell_deconvolution": "profile decides",
                  "derived_tumor_signal": "profile decides"},
+    "bacterial_isolate": {"molecular_class": "gDNA", "fragmentomics": False, "max_chh_chg": None, "non_cpg_cap_opened": True,
+                          "cell_deconvolution": "not applicable",
+                          "derived_tumor_signal": "not applicable"},
 }
 
 

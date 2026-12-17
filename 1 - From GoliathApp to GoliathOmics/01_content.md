@@ -15,7 +15,8 @@ explain why GoliathApp contains no genomics code at all.
 ## 1.1 The rule: GoliathApp knows nothing about Omics
 
 GoliathApp is the platform: Meta classes and objects, actions as class methods, the semantic
-layer, NavTree and RBAC, the `wf` workflow engine, workers, `cfg` documents and the portal.
+layer, NavTree and RBAC, OpenBao-backed secrets/Transit key providers, G1 field-level AES-256-GCM
+encryption, access audit hooks, the `wf` workflow engine, workers, `cfg` documents and the portal.
 GoliathOmics is a **descendant application**. It specializes the platform through the
 platform's own mechanisms:
 
@@ -72,8 +73,8 @@ python course_lab.py up        # PostgreSQL 19 + official GoliathApp/GoliathOmic
 python course_lab.py status    # prints the lab checks; all must pass
 ```
 
-`status` should print, among others: `omics classes 11`, `workflow actions 73`,
-`workflow definitions 7`, `published analytes 5`, `assay procedures 8`, `public patients 1`.
+`status` should print, among others: `omics classes 11`, `workflow actions` (>= 73),
+`workflow definitions` (>= 7), `published analytes 6`, `assay procedures 9`, `public patients 1`.
 
 Then open `python course_lab.py psql` and run:
 

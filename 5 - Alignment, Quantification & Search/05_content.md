@@ -29,15 +29,16 @@ picks the path from configuration rather than code.
 
 ## 5.2 The methylation align paths
 
-SamplePrep has three `alignmentMode` values and four executors
+SamplePrep has four `alignmentMode` values and five align executors
 (`docs/usage/alignment-engines.md`):
 
 | `alignmentMode` | Action | Engine | Typical procedure |
 |---|---|---|---|
 | `linear` | `sample.parabricks_fq2bam` | Clara Parabricks `fq2bam_meth` (`actionConfig.parabricks.engine: parabricks`) | `buffy_wgbs_linear_gene_fc` |
-| `linear` | `sample.parabricks_fq2bam` | GoliathAlign (`engine: mojo`, CPU possible) | `buffy_wgbs_linear_mojo_gene_fc` |
+| `linear` | `sample.parabricks_fq2bam` | GoliathAlign `MojoFq2bamMeth` (`engine: mojo`, Mojo 1.4 / MAX 27.1; SIMD FASTQ + pure-Mojo parallel BGZF BAM) | `buffy_wgbs_linear_mojo_gene_fc` |
 | `pangenome` | `sample.parabricks_giraffe` | Clara Parabricks Giraffe (stock, non-bisulfite) | — |
 | `pangenome_wgbs` | `sample.methylgrapher_wgbs_align` → `…_extract` | methylGrapher (`align_engine` `cpu_vg` default, `gpu_giraffe`, `mojo_giraffe`) | `buffy_wgbs_pangenome_gene_fc` |
+| `nanopore_linear` | `sample.goliath_longread_align` | GoliathAlign `MojoLongReadAlign` (Mojo 1.4 `DeviceContext` — `nvidia` / `amd` / `cpu` & MAX plugins, preserves `MM`/`ML` tags) | `bacterial_ont_linear_motif` |
 
 The path is chosen by **configuration**: procedure → `alignmentMode` → the scope flags
 `usePangenome` / `useWgbsPangenome` (`seed_pipeline_scope_flags` in `pipeline_profiles.py`). The
@@ -59,11 +60,13 @@ visually in the generated Mermaid flowcharts ([`diagrams/sample_prep.mmd`](../di
 [`diagrams/sample_prep_proteomics.mmd`](../diagrams/sample_prep_proteomics.mmd), and the published
 [Sample preparation diagrams](https://goliath-research.github.io/GoliathOmics/workflows/sample-prep/)).
 
-## 5.4 GPU is a deployment detail
+## 5.4 Hardware selection is a deployment detail
 
-Parabricks, DIA-NN, Prosit and Casanovo run on GPU workers; Sage, panel ingest and the GoliathAlign
-CPU path run on CPU workers. The course never requires a GPU. Workers are paid infrastructure:
-nothing in this course starts one.
+Parabricks, DIA-NN, Prosit, and Casanovo run on GPU workers; Sage and panel ingest run on CPU
+workers. GoliathAlign is written in **Mojo 1.4 / MAX 27.1** with open `DeviceContext(api=...)`
+dispatch (tested directly on CPU, NVIDIA CUDA, and AMD ROCm/HIP; Apple Metal and MAX hardware
+plugins are wired for `-device` / `-target_accelerator` and host autodetection). The course never
+requires a GPU. Workers are paid infrastructure: nothing in this course starts one.
 
 ## Lab sequence
 
