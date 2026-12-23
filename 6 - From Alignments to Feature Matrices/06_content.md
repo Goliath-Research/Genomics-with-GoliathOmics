@@ -16,11 +16,16 @@ contract each modality hands to the study lifecycle.
 
 For bisulfite runs, each cytosine counts reads showing C (methylated) vs T (unmethylated). For
 native Nanopore `modBAM` runs (`bacterial_ont_linear_motif`), modification probabilities are read
-directly from SAM/BAM `MM`/`ML` tags without chemical conversion. **GoliathExtractor** (an
-independent dual-mode native C extractor for DNA methylation and microbial gDNA, MIT — *not* a
-fork of MethylDackel) supports both bisulfite (CG always, MAPQ ≥ 30, Phred ≥ 20, coverage ≥ 4;
-CHG/CHH with `-G`/`-H`) and direct HTSlib `--mod-bam` extraction (`m6A`, `m4C`, `5mC`, `5hmC`)
-into Zstd HDF5. M-bias (biased calls near read ends) and strand handling are classic pitfalls.
+directly from SAM/BAM `MM`/`ML` tags without chemical conversion. **GoliathExtractor** (a
+dual-mode native C extractor, MIT — originated from MethylDackel and substantially extended with
+comprehensive QC statistics, coordinate-based mate clipping, and direct HTSlib `--mod-bam` gDNA
+modification extraction for `4mC`, `5mC`, `6mA`, and `5hmC` beyond bisulfite contexts) supports
+both bisulfite (CG always, MAPQ ≥ 30, Phred ≥ 20, coverage ≥ 4; CHG/CHH with `-G`/`-H`) and direct
+HTSlib `--mod-bam` extraction into Zstd HDF5 (auto-detecting bundled `libH5Zzstd.so` without
+requiring `HDF5_PLUGIN_PATH`). Upstream motif profiling (`GoliathAlign MojoMotifProfile`) performs
+de novo Type I/II discovery (e.g., `GATC`, `CCWGG`, and bipartite EcoKI `AACNNNNNNGTGC`), feeding
+Stage 1 one-class natural-envelope scoring (`bacterial_envelope`). M-bias (biased calls near read
+ends) and strand handling are classic pitfalls.
 
 | Action | Path | Outputs in `sampleDir` |
 |---|---|---|

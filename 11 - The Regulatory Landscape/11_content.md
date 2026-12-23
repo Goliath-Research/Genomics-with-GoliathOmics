@@ -14,9 +14,13 @@ and scaffold, not a filed submission.
   Transit/KV key providers, fail-closed production policy, G1 field-level AES-256-GCM encryption,
   plus GoliathOmics' client-side `GLTHENC1` file encryption, read auditing, automated leak review,
   and gated production rollout guide) are **HIPAA-aligned safeguards—not a HIPAA compliance claim
-  or certification**. Full HIPAA compliance also requires a written risk analysis, policies and
-  Privacy/Security Officers, workforce training, executed BAAs/DUAs where applicable, and an
-  owner-gated rollout.
+  or certification**. Production deployments isolate secrets on OpenBao (`goliath-openbao-1`) using
+  a **just-in-time secret lifecycle** (encrypt in DB → migrate to vault → keep vault ref only →
+  fetch, use, and forget at runtime; zero static DB passwords with `openbao_issued` logins) and
+  separate myQNAPCloud S3 buckets (`goliath-omics` for genomes/deliverables vs. sealed
+  `goliath-omics-phi` for sample PHI with client-side `GLTHENC1` encryption). Full HIPAA compliance
+  also requires a written risk analysis, policies and Privacy/Security Officers, workforce training,
+  executed BAAs/DUAs where applicable, and an owner-gated rollout.
 
 ## Goal
 

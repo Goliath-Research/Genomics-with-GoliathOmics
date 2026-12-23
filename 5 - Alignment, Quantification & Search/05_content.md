@@ -63,10 +63,14 @@ visually in the generated Mermaid flowcharts ([`diagrams/sample_prep.mmd`](../di
 ## 5.4 Hardware selection is a deployment detail
 
 Parabricks, DIA-NN, Prosit, and Casanovo run on GPU workers; Sage and panel ingest run on CPU
-workers. GoliathAlign is written in **Mojo 1.4 / MAX 27.1** with open `DeviceContext(api=...)`
-dispatch (tested directly on CPU, NVIDIA CUDA, and AMD ROCm/HIP; Apple Metal and MAX hardware
-plugins are wired for `-device` / `-target_accelerator` and host autodetection). The course never
-requires a GPU. Workers are paid infrastructure: nothing in this course starts one.
+workers. GoliathAlign is written in **Mojo 1.4 / MAX 27.1** (canonical CLI: `bin/goliath-align` →
+`cli/main.mojo`) with open `DeviceContext(api=...)` dispatch (tested directly on CPU, NVIDIA CUDA,
+and AMD ROCm/HIP; Modular is adding hardware plugins for **Apple Metal, AWS Trainium, Google TPU,
+and Broadcom**, wired via `-device` / `-target_accelerator` and host autodetection). For Nanopore
+studies, native R10.4.1 `POD5` (no conversion) and legacy R9.4.1 `FAST5` (normalized via
+`pod5 convert fast5` where required) converge on standardized `MM`/`ML`-tagged `uBAM` before
+alignment, with sequencing chemistry modeled as a covariate. The course never requires a GPU.
+Workers are paid infrastructure: nothing in this course starts one.
 
 ## Lab sequence
 

@@ -17,6 +17,11 @@
 > GoliathOmics is built with HIPAA-aligned technical safeguards, which is not a HIPAA compliance
 > claim or certification; GoliathOmics is not FDA-cleared or approved, and this course does not
 > claim it complies with 21 CFR Part 11 or HIPAA.
+>
+> **Florida § 1005.02(3), F.S. notice (Goliath Research Academy):** This course is offered strictly
+> for avocational, non-credit self-study and personal enrichment. It does not grant academic
+> credit, degrees, diplomas, certificates of completion intended for vocational licensure, or
+> career-placement guarantees.
 
 **Delivery format:** module reference guides (`NN_content.md`), Marimo notebooks where a concept
 is clearer when you can change it, generated [Mermaid workflow diagrams](diagrams/README.md) for all
