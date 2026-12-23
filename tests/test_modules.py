@@ -39,7 +39,7 @@ def test_incomplete_conversion_is_deterministic():
 
 def test_choose_covers_every_modality_and_procedure():
     assert set(m03.MODALITIES) == {"methylation", "rnaseq", "proteomics"}
-    assert len(m03.PROCEDURES) == 9
+    assert len(m03.PROCEDURES) == 10
     assert set(m03.ANALYTE_SWITCHES) == {
         "buffy_coat",
         "cfdna",
@@ -69,6 +69,9 @@ def test_choose_covers_every_modality_and_procedure():
     bacterial = m03.choose("methylation", "bacterial_ont_linear_motif")
     assert bacterial["molecular_class"] == "gDNA"
     assert bacterial["libraryProtocol"] == "nanopore_native"
+    envelope = m03.choose("methylation", "bacterial_ont_natural_envelope")
+    assert envelope["study"] == "bacterial_natural_envelope_study.program.json"
+    assert envelope["libraryProtocol"] == "nanopore_native"
     assert m03.ANALYTE_SWITCHES["cfdna"]["molecular_class"] == "cfDNA"
     assert m03.ANALYTE_SWITCHES["buffy_coat"]["molecular_class"] == "gDNA"
     assert m03.ANALYTE_SWITCHES["tissue"]["molecular_class"] == "gDNA"

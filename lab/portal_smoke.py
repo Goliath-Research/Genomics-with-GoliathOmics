@@ -18,8 +18,8 @@ import urllib.request
 
 EXPECTED = {
     "omics.institution.list": ("name", "ENA"),
-    "omics.patient.list": ("external_id", "HG00621"),
-    "omics.sample.list": ("sample_name", "canary-SRR28293403-linear-subset"),
+    "omics.patient.list": ("public_individual_id", "HG00621"),
+    "omics.sample.list": ("sample_code", "SAMN40381571"),
 }
 
 
@@ -57,9 +57,13 @@ def run(base: str, secret: str, scope_id: str = "1") -> list[str]:
     assert me.get("activeRoleName") == "organization_admin", me
     report.append(f"signed in as {me.get('fullName')} ({me.get('activeRoleName')}, scope {me.get('activeScopeId')})")
     nav = json.dumps(_call(opener, base, "/api/navigation"))
-    for path in ("/app/omics/patients", "/app/omics/samples", "/app/omics/institutions"):
+    for path in (
+        "/app/entities/omics/patient",
+        "/app/entities/omics/sample",
+        "/app/entities/omics/institution",
+    ):
         assert path in nav, f"navigation is missing {path}"
-    report.append("navigation shows the /app/omics branch")
+    report.append("navigation shows the /app/entities/omics branch")
     for request_code, (field, value) in EXPECTED.items():
         rows = _call(opener, base, "/api/portal/semantic/run", body={"requestCode": request_code, "params": {}})["rows"]
         assert [r[field] for r in rows] == [value], (request_code, rows)

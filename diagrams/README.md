@@ -1,6 +1,6 @@
 # DomainProgram Mermaid diagrams
 
-This directory contains standalone Mermaid flowcharts (`.mmd`) generated directly from all **43**
+This directory contains standalone Mermaid flowcharts (`.mmd`) generated directly from all **44**
 GoliathOmics DomainProgram fixtures (`workflow_engine/domain/fixtures/*.program.json`) using
 GoliathApp's generic renderer (`domain.mermaid` / `goliath-cfg render-mermaid`).
 
@@ -12,7 +12,7 @@ GoliathApp's generic renderer (`domain.mermaid` / `goliath-cfg render-mermaid`).
   * Module 7: `sample_prep_remediate.mmd` (two-stage QC gates & remediation)
   * Module 9: `sample_prep.mmd` (full deployed SamplePrep graph) and `event_wait_ack.mmd` (event plane & `WAIT_EVENT`)
   * Module 10: `samd_research.mmd` (MC stability topology) and `study_validation_lifecycle.mmd` (full stability → freeze → model topology)
-  * Module 12: all 43 `.mmd` files available for Capstone scenario documentation
+  * Module 12: all 44 `.mmd` files available for Capstone scenario documentation
 
 ## Refreshing from GoliathOmics
 

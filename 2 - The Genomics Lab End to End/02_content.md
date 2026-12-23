@@ -31,9 +31,9 @@ flowchart LR
 |---|---|---|
 | Customer | Who ordered the work | `portal."Customers"` → `omics/Customer` |
 | Institution | Where the patient is enrolled | `portal."Institutions"` → `omics/Institution` |
-| Patient | The person (or cell line donor) | `portal."Patients"` (`ExternalID`, `InstitutionID`) → `omics/Patient` |
+| Patient | The person (or cell line donor) | `portal."Patients"` (`PublicIndividualID`, `InstitutionID`) → `omics/Patient` |
 | Sample | One specimen and its analyte | `portal."Samples"` (`PatientID`, `CustomerID`, `DiseaseID`, `analyte_id`) → `omics/Sample` |
-| Analyte | What was extracted: cfDNA, buffy coat DNA, tissue, plant tissue | `cfg.analyte` catalog (5 published) |
+| Analyte | What was extracted: cfDNA, buffy coat DNA, tissue, plant tissue, bacterial isolate, combined | `cfg.analyte` catalog (6 published) |
 | Lab batch, reagent lots | Which samples were processed together, with which lots | `omics/LabBatch` (mirror only), GoliathApp `inv` lots via `13_omics_lab_inv_bridge.sql` |
 | Library, technique | How the material was turned into something a sequencer or mass spectrometer reads | `libraryProtocol` on the assay procedure (Module 3) |
 | Sequencing run | One instrument run | `omics/SequencingRun`, recorded from each successful FASTQ ingest step (run accession, FASTQ files, sample, study); its alignment is an `omics/AlignmentResult` (Module 9) |
@@ -54,7 +54,8 @@ exactly one run:
 | Sample | `WGBS-HG00621-Rep1`, BioSample `SAMN40381571`, cell line `HG00621`, "1000 Genomes LCL" | BioSample |
 | Donor | `HG00621`, sex male | BioSample `SAME123082`, IGSR |
 | Study | GEO `GSE261315`, BioProject `PRJNA1086543` | GEO / ENA |
-| Name in the platform | `canary-SRR28293403-linear-subset` | `scripts/provision_sample_prep_canary.sh` |
+| Clinical sample code | `SAMN40381571` | official ENA importer (`SampleCode`) |
+| Workflow sample id | `canary-SRR28293403-linear-subset` | study start request / canary enqueue |
 
 Because the sample is a lymphoblastoid **cell line**, not blood drawn for a test, the lab study
 declares the `combined` analyte rather than `buffy_coat`.
@@ -85,18 +86,21 @@ patient other than `HG00621`, any customer, or invented demographics.
 3. In `psql`, check what landed:
 
    ```sql
-   SELECT p."ExternalID", p."Sex", p."Race", p."Ethnicity", p."YearBorn", i."Name" AS institution
+   SELECT p."PublicIndividualID", p."Sex", p."Race", p."Ethnicity", p."YearBorn", i."Name" AS institution
    FROM portal."Patients" p JOIN portal."Institutions" i ON i."ID" = p."InstitutionID";
-   SELECT "SampleName", "CustomerID", "Extras" ? 'ena_public_provenance' AS has_provenance
+   SELECT "SampleName", "SampleCode", "CustomerID"
    FROM portal."Samples";
    ```
 
-   Expect one patient `HG00621 | M | NULL | NULL | NULL | ENA` and one sample with a null
-   `CustomerID`.
+   Expect one patient `HG00621 | M | NULL | NULL | NULL | ENA` and one sample with code
+   `SAMN40381571` and a null `CustomerID`. `ExternalID` stays empty: it is a restricted
+   field, and the public archive id lives in `PublicIndividualID`. The workflow sample id
+   `canary-SRR28293403-linear-subset` remains on the study start request; the clinical
+   sample row is keyed by the public BioSample code.
 4. Open the portal: `python course_lab.py portal`, then `python course_lab.py smoke`. The smoke
-   signs in to the **local** portal as the lab operator, opens the `/app/omics` navigation, and
+   signs in to the **local** portal as the lab operator, opens the `/app/entities/omics` navigation, and
    runs `omics.institution.list`, `omics.patient.list` and `omics.sample.list`. Expect `ENA`,
-   `HG00621`, `canary-SRR28293403-linear-subset`. Then browse `http://127.0.0.1:3400`
+   `HG00621`, `SAMN40381571`. Then browse `http://127.0.0.1:3400`
    (dev sign-in is printed in `HOSTED_LABS.md`).
 
 ## Practice

@@ -64,6 +64,8 @@ def test_compose_uses_postgres_19_on_loopback():
     for port in re.findall(r'- "([^"]+)"', text):
         assert port.startswith("127.0.0.1:"), port
     assert "FROM postgres:19-bookworm" in (ROOT / "lab" / "Dockerfile").read_text()
+    assert "sslmode=verify-full" in (ROOT / "course_lab.py").read_text()
+    assert "PGSSLMODE: verify-full" in text
 
 
 def test_env_example_has_no_values_for_secrets():
@@ -119,7 +121,7 @@ def test_diagrams_and_embedded_mermaid_blocks():
     diagrams_dir = ROOT / "diagrams"
     assert (diagrams_dir / "README.md").is_file()
     mmd_files = sorted(diagrams_dir.glob("*.mmd"))
-    assert len(mmd_files) >= 41
+    assert len(mmd_files) >= 44
     for mmd in mmd_files:
         _assert_valid_mermaid(mmd.read_text(encoding="utf-8"), mmd.name)
 

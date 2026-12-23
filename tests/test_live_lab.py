@@ -55,7 +55,7 @@ def test_public_ena_rows_present():
     psycopg = pytest.importorskip("psycopg")
     with psycopg.connect(_dsn()) as conn:
         row = conn.execute(
-            "SELECT count(*) FROM portal.\"Patients\" WHERE \"ExternalID\" = 'HG00621'"
+            "SELECT count(*) FROM portal.\"Patients\" WHERE \"PublicIndividualID\" = 'HG00621'"
         ).fetchone()
     assert row[0] == 1
 

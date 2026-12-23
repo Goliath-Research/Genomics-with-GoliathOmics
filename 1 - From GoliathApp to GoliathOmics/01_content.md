@@ -15,8 +15,9 @@ explain why GoliathApp contains no genomics code at all.
 ## 1.1 The rule: GoliathApp knows nothing about Omics
 
 GoliathApp is the platform: Meta classes and objects, actions as class methods, the semantic
-layer, NavTree and RBAC, OpenBao-backed secrets/Transit key providers, G1 field-level AES-256-GCM
-encryption, access audit hooks, the `wf` workflow engine, workers, `cfg` documents and the portal.
+layer, inheritable NavTree RBAC, Meta DeletePolicy locks, OpenBao-backed secrets/Transit key
+providers, G1 field-level AES-256-GCM encryption, access audit hooks, the `wf` workflow engine,
+workers, `cfg` documents and the portal.
 GoliathOmics is a **descendant application**. It specializes the platform through the
 platform's own mechanisms:
 
@@ -25,7 +26,7 @@ platform's own mechanisms:
 | Vocabulary: `omics/Patient`, `omics/Sample`, … | Meta subclasses of `platform/*` classes | `database/schema/15_omics_meta_domain_classes.sql` |
 | Behavior: `sample.*`, `pipeline.*`, `validation.*`, `context.*` actions | Typed ActionSpec catalog, bound as **methods of exactly one owning class** | `schemas/actions/catalog.json`, `src/goliath_omics/seed/meta_action_methods.py` |
 | Clinical reads and writes | Semantic requests in the `omics` namespace | `src/goliath_omics/semantic/catalog.py` |
-| Screens | NavTree nodes under `/app/omics` that open GoliathApp's generic frames | `database/schema/16_omics_portal_host_nav.sql` |
+| Screens | NavTree nodes under `/app/entities/omics` that open GoliathApp's generic frames | `database/schema/16_omics_portal_host_nav.sql`, `40_omics_nav_rbac_and_delete_locks.sql` |
 | Configuration types | Typed `cfg` document types edited in GoliathApp's typed grid | `src/goliath_omics/seed/config_document_types.py` |
 | Science | Workers that claim `wf` tasks | `workers/methyl_worker/` |
 
@@ -57,7 +58,9 @@ flowchart LR
   PO --> I["omics/Institution"]
 ```
 
-Expected in the lab: **11** `omics/*` classes. `omics/SequencingRun` and `omics/AlignmentResult`
+The diagram is the specimen-to-study vocabulary. The lab also holds the later control classes
+(`omics/ConsentAttestation`, `omics/ErasureRequest`, `omics/StoredObject`, and the rest):
+**32** `omics/*` classes in total. `omics/SequencingRun` and `omics/AlignmentResult`
 are filled from the execution record. Each successful FASTQ ingest step (`sample.download_fastq`)
 records one `omics/SequencingRun`. Each successful alignment step records one
 `omics/AlignmentResult` that links to its run, sample, study and BAM. The writers are class methods
@@ -73,8 +76,8 @@ python course_lab.py up        # PostgreSQL 19 + official GoliathApp/GoliathOmic
 python course_lab.py status    # prints the lab checks; all must pass
 ```
 
-`status` should print, among others: `omics classes 11`, `workflow actions` (>= 73),
-`workflow definitions` (>= 7), `published analytes 6`, `assay procedures 9`, `public patients 1`.
+`status` should print, among others: `omics classes 32`, `workflow actions` (>= 86),
+`workflow definitions` (>= 10), `published analytes 6`, `assay procedures 10`, `public patients 1`.
 
 Then open `python course_lab.py psql` and run:
 
@@ -86,7 +89,8 @@ Then open `python course_lab.py psql` and run:
    WHERE c."Name" LIKE 'omics/%' ORDER BY 1;
    ```
 
-   Expect 11 rows matching the diagram.
+   Expect 32 rows. The eleven classes in the diagram are the clinical vocabulary; the others
+   are consent, attestation, storage, erasure and related control classes.
 
 2. The action catalog by namespace:
 
@@ -95,8 +99,8 @@ Then open `python course_lab.py psql` and run:
    FROM wf.workflow_action GROUP BY 1 ORDER BY 2 DESC;
    ```
 
-   Expect `sample 28`, `pipeline 18`, `validation 13`, `workflow 10`, `inv 3`, `context 1`
-   (73 in total). `workflow.*` and `inv.*` are GoliathApp's; the rest are GoliathOmics'.
+   Expect `sample 36`, `pipeline 20`, `validation 13`, `workflow 12`, `inv 3`, `context 1`,
+   `study 1` (86 in total). `workflow.*` and `inv.*` are GoliathApp's; the rest are GoliathOmics'.
 
 3. The semantic requests GoliathOmics registers and the permission each one needs:
 

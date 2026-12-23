@@ -10,8 +10,21 @@ name: genomics-with-goliathomics
 # Everything binds to 127.0.0.1. Never point the seed at Neon, a shared server or production.
 
 services:
+  tls:
+    build:
+      context: .
+      dockerfile: lab/Dockerfile
+    entrypoint: ["bash", "/course/lab/enable_tls.sh"]
+    volumes:
+      - ./lab:/course/lab:ro
+      - ./.lab-tls:/tls
+
   db:
     image: postgres:19-bookworm
+    depends_on:
+      tls:
+        condition: service_completed_successfully
+    command: ["postgres", "-c", "ssl=on", "-c", "ssl_cert_file=/tls/server.crt", "-c", "ssl_key_file=/tls/server.key"]
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${LAB_PG_SUPERUSER_PASSWORD:-lab_bootstrap_superuser_pw}
@@ -22,6 +35,7 @@ services:
       - "127.0.0.1:${LAB_PG_PORT:-55419}:5432"
     volumes:
       - lab_pgdata:/var/lib/postgresql
+      - ./.lab-tls:/tls:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
       interval: 5s
@@ -41,6 +55,8 @@ services:
       PGPORT: "5432"
       PGUSER: postgres
       PGPASSWORD: ${LAB_PG_SUPERUSER_PASSWORD:-lab_bootstrap_superuser_pw}
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /tls/ca.crt
       LAB_DB: goliath_omics_lab
       GOLIATH_APP_REF_OVERRIDE: ${GOLIATH_APP_REF_OVERRIDE:-}
       GOLIATH_OMICS_REF_OVERRIDE: ${GOLIATH_OMICS_REF_OVERRIDE:-}
@@ -51,6 +67,7 @@ services:
     volumes:
       - ./lab:/course/lab:ro
       - lab_src:/lab-src
+      - ./.lab-tls:/tls:ro
     profiles: ["seed"]
 
   portal:
@@ -65,7 +82,8 @@ services:
       PGHOST: db
       PGPORT: "5432"
       PGDATABASE: goliath_omics_lab
-      PGSSLMODE: disable
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /tls/ca.crt
       GOLIATH_PORTAL_PASSWORD: ${GOLIATH_PORTAL_DB_PASSWORD:-}
       GOLIATH_PLATFORM_HOST_DEV_LOGIN: "1"
       GOLIATH_P1_DEV_LOGIN_USER_ID: "1"
@@ -75,6 +93,7 @@ services:
     volumes:
       - ./lab:/course/lab:ro
       - lab_src:/lab-src
+      - ./.lab-tls:/tls:ro
     profiles: ["portal"]
 
 volumes:

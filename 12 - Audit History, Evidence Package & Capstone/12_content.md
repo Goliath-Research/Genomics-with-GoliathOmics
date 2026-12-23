@@ -16,10 +16,11 @@
 > submission. Nothing here makes GoliathOmics "Part 11 compliant", "HIPAA compliant", or cleared.
 > On the security side, GoliathApp and GoliathOmics now implement HIPAA-aligned technical safeguards
 > (OpenBao Transit/KV key providers refusing local keys in production, G1 AES-256-GCM restricted-field
-> encryption, client-side `GLTHENC1` object encryption, `portal.access_audit` read auditing, automated
-> leak review, and a gated production rollout guide)—but software safeguards alone are not a HIPAA
-> compliance claim; written risk analysis, policies, workforce training, BAAs/DUAs, and owner-gated
-> rollout remain organizational prerequisites.
+> encryption, client-side `GLTHENC1` object encryption, `portal.access_audit` read auditing,
+> inheritable NavTree RBAC, Meta DeletePolicy locks, platform and Omics row-level security,
+> automated leak review, and a gated production rollout guide)—but software safeguards alone are
+> not a HIPAA compliance claim; written risk analysis, policies, workforce training, BAAs/DUAs, and
+> owner-gated rollout remain organizational prerequisites.
 
 ## Goal
 
@@ -90,6 +91,33 @@ Then, inside `BEGIN; ... ROLLBACK;`, rename the public `ENA` institution and ren
 step is a history row with its before and after documents; an update that changes nothing records
 nothing. Signatures (H4) are created through `portal.sp_session_sign` from a signed-in portal
 session; no signature meanings are seeded, and God Architect creates them.
+
+## 12.3c Delete locks, restore, and row-level security
+
+The pinned lab also carries GoliathApp's Meta lifecycle and GoliathOmics PR-H:
+
+* `"Meta"."Classes"."DeletePolicy"` is a native enum. Clinical classes such as `omics/Patient`
+  are `soft_delete`; attestation and erasure classes are `no_delete`.
+* Soft-delete keeps the object and its `"Meta"."ObjValues"`. Restore returns the object to
+  `active` and clears `DeletedAtUtc`, `DeletedByUserID` and `DeleteReason`.
+* An authorized retention purge physically removes the object and its values. Direct `DELETE`
+  on a `soft_delete` or `no_delete` object is refused by the database trigger.
+* Organization admins receive an inheritable write grant on `/app/entities/omics`; leaf nodes
+  inherit that grant unless a nearer node overrides it.
+* Direct table reads by `goliath_portal` see no rows on the RLS-protected clinical and Meta
+  tables. The portal continues to use the owner `SECURITY DEFINER` procedures.
+
+```sql
+SELECT "Name", "DeletePolicy"::text
+FROM "Meta"."Classes"
+WHERE "Name" IN ('omics/Patient', 'omics/Sample', 'omics/ErasureRequest')
+ORDER BY 1;
+
+SELECT c.relname, c.relrowsecurity
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = 'portal' AND c.relname IN ('Patients', 'Samples')
+ORDER BY 1;
+```
 
 ## 12.4 Time-stamps must be unambiguous
 

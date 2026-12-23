@@ -104,6 +104,7 @@ PROCEDURES = {
     "cfdna_emseq_mhl_survival": ("cfdna", "emseq_targeted", "sample_prep_emseq", "study_validation_mhl_survival"),
     "plant_wgbs_gene_fc": ("plant_tissue", "wgbs_linear", "sample_prep", "plant_stress_study_lifecycle"),
     "bacterial_ont_linear_motif": ("bacterial_isolate", "nanopore_native", "sample_prep_nanopore", "bacterial_methylome_study_lifecycle"),
+    "bacterial_ont_natural_envelope": ("bacterial_isolate", "nanopore_native", "sample_prep_nanopore", "bacterial_natural_envelope_study"),
 }
 
 ANALYTE_SWITCHES = {

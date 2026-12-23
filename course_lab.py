@@ -72,7 +72,7 @@ def main(argv: list[str]) -> int:
     if cmd in {"up", "portal", "smoke"} and not ENV_FILE.exists():
         init()
     if cmd == "up":
-        return compose("up", "-d", "db") or compose("run", "--rm", "--build", "seed")
+        return compose("up", "-d", "--build", "db") or compose("run", "--rm", "--build", "seed")
     if cmd == "portal":
         return compose("--profile", "portal", "up", "-d", "portal")
     if cmd == "smoke":
@@ -85,9 +85,10 @@ def main(argv: list[str]) -> int:
         return portal_smoke.main()
     if cmd == "test":
         env = read_env()
+        ca = (ROOT / ".lab-tls" / "ca.crt").resolve().as_posix()
         os.environ["GOLIATH_LAB_DSN"] = (
             f"host=127.0.0.1 port={env.get('LAB_PG_PORT', '55419')} user=postgres dbname=goliath_omics_lab "
-            f"password={env.get('LAB_PG_SUPERUSER_PASSWORD', '')}"
+            f"password={env.get('LAB_PG_SUPERUSER_PASSWORD', '')} sslmode=verify-full sslrootcert={ca}"
         )
         selector = []
         if "--portal" in argv[2:]:

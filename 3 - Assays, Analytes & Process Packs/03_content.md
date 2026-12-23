@@ -22,7 +22,7 @@ switches on. Methylation is the worked example; RNA-seq and proteomics use the s
 |---|---|---|---|---|
 | **Modality** (process pack) | What molecule is measured? | `regulatory.primary_modality` | Profile and study; enforced by `workflow_engine/domain/modality_gate.py` | `methylation`, `rnaseq`, `proteomics` |
 | **Analyte** | What sample matrix? | `regulatory.primary_analyte` | `workflow_engine/domain/analytes/*.analyte.json` → `cfg.analyte` | `buffy_coat`, `cfdna`, `tissue`, `plant_tissue`, `bacterial_isolate`, `combined` |
-| **Technique** (assay procedure) | How was the library made and scored? | `pipelineProcedure` (`libraryProtocol` inside) | `workflow_engine/domain/profiles/procedures/*.procedure.json` → `cfg.assay_procedure` | 9 methylation procedures; `libraryProtocol` ∈ `wgbs_linear`, `wgbs_pangenome`, `epi_gbs`, `emseq_targeted`, `nanopore_native` |
+| **Technique** (assay procedure) | How was the library made and scored? | `pipelineProcedure` (`libraryProtocol` inside) | `workflow_engine/domain/profiles/procedures/*.procedure.json` → `cfg.assay_procedure` | 10 methylation procedures; `libraryProtocol` ∈ `wgbs_linear`, `wgbs_pangenome`, `epi_gbs`, `emseq_targeted`, `nanopore_native` |
 | **Application pack** | Which disease or trait, which cohorts? | project manifest + small `actionConfig` overlay | `docs/examples/samd/*` | Alzheimer cfDNA, plant abiotic stress, prostate cancer options catalog |
 
 There is no disease table. A disease or trait study is an *application pack*: cohorts,
@@ -32,7 +32,7 @@ patient-disjoint partitions and an overlay on a procedure that already exists.
 
 | Modality | SamplePrep program | Front end | Output seam | Study program | Profile |
 |---|---|---|---|---|---|
-| Methylation | `sample_prep.program.json` (+ `_emseq`, `_epigbs`, `_remediate`, `_nanopore`) | Bisulfite/enzymatic or Nanopore long-read alignment (`modBAM`) → extraction | per-chromosome `{chr}-CG.h5` (or `{contig}-{m6A,m4C,5mC}.h5`) | `study_validation_lifecycle` (or `bacterial_methylome_study_lifecycle`) | `samd_research` and others |
+| Methylation | `sample_prep.program.json` (+ `_emseq`, `_epigbs`, `_remediate`, `_nanopore`) | Bisulfite/enzymatic or Nanopore long-read alignment (`modBAM`) → extraction | per-chromosome `{chr}-CG.h5` (or `{contig}-{m6A,m4C,5mC}.h5`) | `study_validation_lifecycle` (or `bacterial_methylome_study_lifecycle` / `bacterial_natural_envelope_study`) | `samd_research` and others |
 | RNA-seq | `sample_prep_rnaseq.program.json` | STAR (`pbrun rna_fq2bam`) **or** kallisto (`actionConfig.rna_align.quant_mode`) | `{sample_id}.expression.h5` (`gene_id`, `count`, `tpm`) | `rnaseq_study_lifecycle` (`pipeline.rna_de_select`) | `rnaseq_research` |
 | Proteomics | `sample_prep_proteomics.program.json` | DIA-NN (`dia`, optional Prosit rescoring), Sage (`dda`, CPU), or panel ingest (`panel`: Olink NPX, SomaScan RFU) via `actionConfig.proteomics_quant.ingest_mode`; Casanovo de novo as a complement | `abundance.h5` | `proteomics_study_lifecycle` (`pipeline.protein_de_select`) | `proteomics_research` |
 
@@ -44,10 +44,10 @@ not apply to them; their QC gates on mapping/pseudoalignment rate and genes dete
 In the lab, `wf.workflow_def` holds the deployed workflow definitions (`SamplePrepPipeline`,
 `SamplePrepRemediationPipeline`, `SamplePrepNanoporePipeline`, `SamplePrepRnaSeqPipeline`,
 `SamplePrepProteomicsPipeline`, `StudyValidationLifecycle`, `BacterialMethylomeStudyLifecycle`,
-`RnaSeqStudyLifecycle`, `ProteomicsStudyLifecycle`).
+`BacterialNaturalEnvelopeStudy`, `RnaSeqStudyLifecycle`, `ProteomicsStudyLifecycle`).
 
 Rather than reading raw JSON to compare modalities, inspect their generated Mermaid flowcharts
-(all 43 exported in [`diagrams/`](../diagrams/README.md) and published at
+(all 44 exported in [`diagrams/`](../diagrams/README.md) and published at
 [GoliathOmics DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/sample-prep/)).
 Notice how RNA-seq and proteomics share the exact same `FOREACH samples → branch on config → QC gate → archive or fail` shape as methylation (`SamplePrepPipeline`, shown in full in Module 9):
 
@@ -196,11 +196,14 @@ The study's analyte must match the procedure's `analyteExpectation`.
 | `cfdna_emseq_mhl_survival` | `cfdna` | `emseq_targeted` | methylation haplotype load + Cox |
 | `plant_wgbs_gene_fc` | `plant_tissue` | `wgbs_linear` | plant lifecycle |
 | `bacterial_ont_linear_motif` | `bacterial_isolate` | `nanopore_native` | Nanopore `modBAM` → `GoliathExtractor --mod-bam` → motif profiling |
+| `bacterial_ont_natural_envelope` | `bacterial_isolate` | `nanopore_native` | Stage 1 one-class natural-envelope score after the same Nanopore sample prep |
 
 Each procedure file also names its `samplePrepProgram` and `lifecycleProgram`. cfDNA procedures use
 `study_validation_lifecycle_no_deconv` (no blood cell deconvolution), EM-Seq uses
 `sample_prep_emseq`, the plant procedure uses `plant_stress_study_lifecycle`, and the bacterial
-ONT procedure uses `sample_prep_nanopore` and `bacterial_methylome_study_lifecycle`.
+ONT procedures use `sample_prep_nanopore` with either `bacterial_methylome_study_lifecycle` or
+`bacterial_natural_envelope_study`. The envelope score is a feasibility tool, not a validated
+two-class origin classifier.
 
 `epi_gbs` (reduced-representation bisulfite for plants) runs `sample_prep_epigbs.program.json`,
 which aligns with `sample.docker_align`.
@@ -233,7 +236,7 @@ from ordinary DNA sequencing:
 
    ```sql
    SELECT name, status FROM cfg.analyte ORDER BY 1;                 -- 6 rows, all published
-   SELECT name FROM cfg.assay_procedure ORDER BY 1;                 -- 9 rows
+   SELECT name FROM cfg.assay_procedure ORDER BY 1;                 -- 10 rows
    SELECT name FROM cfg.pipeline_profile WHERE name LIKE '%research' ORDER BY 1;
    -- proteomics_research, rnaseq_research, samd_research
    SELECT name FROM wf.workflow_def ORDER BY 1;

@@ -11,8 +11,10 @@
 > #113–#119: ledgers, Meta object history, run history and retention, e-signatures, UTC
 > timestamps, catalog kinds, omics permissions, and clinical record history), GoliathApp's
 > OpenBao-backed secrets/Transit key providers and G1 field-level encryption (refusing local key
-> providers in production), and GoliathOmics' Nanopore bacterial methylome workflow plus
-> HIPAA-aligned technical safeguards and leak review (`PR-G`). Module 12 teaches the history and
+> providers in production), inheritable NavTree RBAC and Meta DeletePolicy locks, restore and
+> retention-purge APIs, platform and Omics row-level security, and GoliathOmics' Nanopore
+> bacterial methylome and Stage 1 natural-envelope workflows plus HIPAA-aligned technical
+> safeguards and leak review (`PR-G`, `PR-H`). Module 12 teaches the history and
 > security-safeguard boundaries. The only biological data is public ENA run SRR28293403 (HG00621).
 > GoliathOmics is built with HIPAA-aligned technical safeguards, which is not a HIPAA compliance
 > claim or certification; GoliathOmics is not FDA-cleared or approved, and this course does not
@@ -25,7 +27,7 @@
 
 **Delivery format:** module reference guides (`NN_content.md`), Marimo notebooks where a concept
 is clearer when you can change it, generated [Mermaid workflow diagrams](diagrams/README.md) for all
-43 GoliathOmics DomainPrograms (matching the published [GoliathOmics DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/)),
+44 GoliathOmics DomainPrograms (matching the published [GoliathOmics DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/)),
 SQL lab scripts, and pytest checks.
 
 ## Prerequisites
@@ -54,7 +56,7 @@ flowchart TD
 
 1. Explain what a child application adds to GoliathApp and why GoliathApp knows nothing about omics.
 2. Describe every documented GoliathOmics scenario: methylation (bisulfite/enzymatic and Nanopore native base-modification `--mod-bam`), RNA-seq and proteomics
-   modalities; buffy coat, cfDNA, tissue, plant tissue, bacterial isolate and combined analytes; the nine assay
+   modalities; buffy coat, cfDNA, tissue, plant tissue, bacterial isolate and combined analytes; the ten assay
    procedures; and the application packs.
 3. Read FASTQ, SAM/BAM, methylation calls, count matrices and proteomics reports, and the shared
    feature-store contract.
@@ -113,8 +115,10 @@ python course_lab.py down      # delete everything
 ```
 
 `lab/pins.env` names the exact GoliathApp and GoliathOmics commits. `lab/bootstrap.sh` clones
-them and runs their own apply and seed scripts; the course adds only the public ENA study
-(`lab/sql/10_academy_ena_canary_study.sql`) and a local lab operator (`lab/sql/20_lab_operator.sql`).
+them and runs their own apply and seed scripts. The course then adds the public ENA study
+(`lab/sql/10_academy_ena_canary_study.sql`), a local lab operator (`lab/sql/20_lab_operator.sql`),
+the O23 ENA institution-code attestation (`lab/sql/15_ena_code_attestation.sql`), and a throwaway
+TLS certificate so every client uses `sslmode=verify-full`.
 Notebooks: `marimo edit "<module>/<notebook>.py"`. Tests: `pytest` (offline; drift tests run when
 `.lab-src/GoliathOmics` holds the pinned GoliathOmics commit, as in CI), `python course_lab.py test` (live database
 checks) and `python course_lab.py test --portal` (adds the portal smoke test).

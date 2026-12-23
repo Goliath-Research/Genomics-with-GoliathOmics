@@ -29,16 +29,16 @@ flowchart LR
 
 Programs are typed DomainPrograms (`sample_prep.program.json` and the modality variants),
 compiled and versioned by `scripts/deploy_workflow_definitions.sh` into `wf.workflow_def` /
-`wf.workflow_version`. The lab holds 7 definitions and one queued SamplePrep request for the public
+`wf.workflow_version`. The lab holds 10 definitions and one queued SamplePrep request for the public
 sample.
 
 ### 9.1b Reading DomainPrograms as Mermaid diagrams
 
 GoliathApp ships a generic renderer (`goliath-cfg render-mermaid` / `python3 -m domain.mermaid`)
 that converts any `*.program.json` into a Mermaid flowchart without knowing anything about omics.
-GoliathOmics publishes all 43 rendered workflow diagrams in the
+GoliathOmics publishes all 44 rendered workflow diagrams in the
 [DomainProgram catalog](https://goliath-research.github.io/GoliathOmics/workflows/), and this
-course ships all 43 standalone `.mmd` files in [`diagrams/`](../diagrams/README.md).
+course ships all 44 standalone `.mmd` files in [`diagrams/`](../diagrams/README.md).
 
 Below is the full **`SamplePrepPipeline`** graph (`diagrams/sample_prep.mmd`) that compiles into
 `wf.workflow_node` and `wf.workflow_edge` in the lab database:
@@ -316,7 +316,7 @@ and registers it as an H1 ledger; GoliathOmics PR #117 (merged) applies the UTC 
 
 Run `09_execution_record.sql` (`python course_lab.py sql "9 - Workflows, Workers & the Execution Record/09_execution_record.sql"`, or paste sections into `python course_lab.py psql`):
 
-1. Definitions and versions: 7 definitions, each with an active version.
+1. Definitions and versions: 10 definitions, each with an active version.
 2. The queued request for `academy_ena_srr28293403` and its baked fields.
 3. Try the drain **in the lab** (it needs no worker and spends nothing):
 

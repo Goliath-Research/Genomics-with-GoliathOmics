@@ -25,7 +25,8 @@ LAB_DB="${LAB_DB:-goliath_omics_lab}"
 SRC_DIR="${SRC_DIR:-$HERE/../.lab-src}"
 VENV_DIR="${VENV_DIR:-$SRC_DIR/venv}"
 export PGHOST="${PGHOST:-127.0.0.1}" PGPORT="${PGPORT:-5432}" PGUSER="${PGUSER:-postgres}"
-export PGSSLMODE="${PGSSLMODE:-disable}"
+export PGSSLMODE="${PGSSLMODE:-verify-full}"
+export PGSSLROOTCERT="${PGSSLROOTCERT:-/tls/ca.crt}"
 
 log() { printf '[lab %s] %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 
@@ -94,6 +95,13 @@ bash "$OMICS/scripts/apply_goliathapp_schema.sh" --release-dir "$REL" >"$SRC_DIR
 log "apply_omics_schema.sh"
 bash "$OMICS/scripts/apply_omics_schema.sh" --release-dir "$REL" >"$SRC_DIR/apply_omics.log" 2>&1 \
   || { tail -40 "$SRC_DIR/apply_omics.log" >&2; exit 1; }
+# Release bundles follow workflow_engine/sql_pg/apply_schema.sh. Current GoliathOmics
+# main lists 41_omics_row_level_security.sql in domain_schema_order.sh; if that file is
+# missing from the bundle, apply the pinned canonical copy so the lab matches the tree.
+if [[ -f "$OMICS/database/schema/41_omics_row_level_security.sql" ]]; then
+  log "ensuring Omics row-level security from the pinned canonical schema"
+  psql_lab -f "$OMICS/database/schema/41_omics_row_level_security.sql" >/dev/null
+fi
 
 if [[ ! -x "$VENV_DIR/bin/python" ]]; then
   log "creating seed venv"
@@ -163,7 +171,11 @@ psql_lab -v "operator_name=${LAB_OPERATOR_NAME:-Academy Lab Operator}" -v "opera
 # (docs/architecture/database-population.md, "Shared platform host").
 log "re-running official NavTree seeds for the lab organization scope"
 psql_lab -f "$APP/workflow_engine/sql_pg/seed_platform_nav_tree.sql" >/dev/null
-psql_lab -f "$OMICS/database/schema/16_omics_portal_host_nav.sql" >/dev/null 2>&1
+psql_lab -f "$OMICS/database/schema/16_omics_portal_host_nav.sql" >/dev/null
+psql_lab -f "$OMICS/database/schema/40_omics_nav_rbac_and_delete_locks.sql" >/dev/null
+
+log "ENA institution code attestation (O23; required before public patient import)"
+psql_lab -f "$HERE/sql/15_ena_code_attestation.sql" >/dev/null
 
 log "public ENA rows: Institution ENA, Patient HG00621, Sample (import_ena_public_samples.py --apply)"
 "$PY" "$OMICS/scripts/import_ena_public_samples.py" --apply >"$SRC_DIR/import_ena.log" 2>&1 \

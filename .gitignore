@@ -1,5 +1,6 @@
 .env
 .lab-src
+.lab-tls
 __pycache__/
 *.pyc
 .pytest_cache/

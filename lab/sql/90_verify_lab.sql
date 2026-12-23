@@ -5,10 +5,10 @@ DECLARE
   n int;
 BEGIN
   SELECT count(*) INTO n FROM "Meta"."Classes" WHERE "Name" LIKE 'omics/%';
-  IF n < 11 THEN RAISE EXCEPTION 'expected at least 11 omics/* Meta classes, found %', n; END IF;
+  IF n < 32 THEN RAISE EXCEPTION 'expected at least 32 omics/* Meta classes, found %', n; END IF;
 
   SELECT count(*) INTO n FROM wf.workflow_action;
-  IF n < 50 THEN RAISE EXCEPTION 'expected the GoliathApp + GoliathOmics action catalog, found % actions', n; END IF;
+  IF n < 86 THEN RAISE EXCEPTION 'expected the GoliathApp + GoliathOmics action catalog, found % actions', n; END IF;
 
   SELECT count(*) INTO n
   FROM wf.workflow_version v JOIN wf.workflow_def d ON d.id = v.workflow_def_id
@@ -20,21 +20,22 @@ BEGIN
 
   SELECT count(*) INTO n
   FROM portal."Patients" p JOIN portal."Institutions" i ON i."ID" = p."InstitutionID"
-  WHERE p."ExternalID" = 'HG00621' AND i."Name" = 'ENA'
-    AND p."Race" IS NULL AND p."Ethnicity" IS NULL AND p."YearBorn" IS NULL;
+  WHERE p."PublicIndividualID" = 'HG00621' AND i."Name" = 'ENA'
+    AND p."Race" IS NULL AND p."Ethnicity" IS NULL AND p."YearBorn" IS NULL
+    AND p."ExternalID" IS NULL;
   IF n <> 1 THEN RAISE EXCEPTION 'expected public donor HG00621 with no invented demographics, found %', n; END IF;
 
-  SELECT count(*) INTO n FROM portal."Samples" WHERE "SampleName" = 'canary-SRR28293403-linear-subset' AND "CustomerID" IS NULL;
-  IF n <> 1 THEN RAISE EXCEPTION 'expected public sample canary-SRR28293403-linear-subset, found %', n; END IF;
+  SELECT count(*) INTO n FROM portal."Samples" WHERE "SampleCode" = 'SAMN40381571' AND "CustomerID" IS NULL;
+  IF n <> 1 THEN RAISE EXCEPTION 'expected public sample SAMN40381571, found %', n; END IF;
 
   -- Only public data: every patient and sample in the lab comes from the ENA import.
-  SELECT count(*) INTO n FROM portal."Patients" WHERE "ExternalID" IS DISTINCT FROM 'HG00621';
+  SELECT count(*) INTO n FROM portal."Patients" WHERE "PublicIndividualID" IS DISTINCT FROM 'HG00621';
   IF n <> 0 THEN RAISE EXCEPTION 'lab must hold only the public donor HG00621; found % other patients', n; END IF;
   SELECT count(*) INTO n FROM portal."Customers";
   IF n <> 0 THEN RAISE EXCEPTION 'lab must hold no customers; found %', n; END IF;
 
-  -- Portal reachability: organization admins hold the omics request permissions and the
-  -- /app/omics NavTree branch in the lab organization scope.
+  -- Portal reachability: organization admins hold the omics request permissions and an
+  -- inheritable write grant on /app/entities/omics in the lab organization scope.
   SELECT count(*) INTO n
   FROM "RBAC"."Role_Permissions" rp
   JOIN "RBAC"."Roles" r ON r."ID" = rp."RoleID"
@@ -42,12 +43,36 @@ BEGIN
   WHERE r."Name" = 'organization_admin' AND p."Name" IN ('omics.clinical.read', 'omics.clinical.write');
   IF n <> 2 THEN RAISE EXCEPTION 'organization_admin lacks omics.clinical.read/write (needs GoliathOmics #115)'; END IF;
 
+  SELECT count(*) INTO n FROM portal."NavTree" WHERE "NodePath" = '/app/entities/omics/patient';
+  IF n <> 1 THEN RAISE EXCEPTION 'expected NavTree node /app/entities/omics/patient, found %', n; END IF;
+
   SELECT count(*) INTO n
   FROM portal."Role2Node" rn
   JOIN portal."NavTree" t ON t."ID" = rn."NodeId"
   JOIN "RBAC"."Roles" r ON r."ID" = rn."RoleId"
-  WHERE r."Name" = 'organization_admin' AND t."NodePath" = '/app/omics/patients';
-  IF n < 1 THEN RAISE EXCEPTION 'organization_admin has no /app/omics/patients nav grant'; END IF;
+  WHERE r."Name" = 'organization_admin'
+    AND t."NodePath" = '/app/entities/omics'
+    AND rn."AccessLevel" = 'write'::portal.nav_access_level
+    AND rn."Effect" = 'allow'::portal.access_effect
+    AND rn."Inheritable";
+  IF n < 1 THEN RAISE EXCEPTION 'organization_admin has no inheritable write grant on /app/entities/omics'; END IF;
+
+  SELECT count(*) INTO n
+  FROM "Meta"."Classes"
+  WHERE "Name" IN ('omics/Patient', 'omics/Sample', 'omics/Study')
+    AND "DeletePolicy" = 'soft_delete'::portal.meta_delete_policy;
+  IF n <> 3 THEN RAISE EXCEPTION 'expected soft_delete on omics/Patient, Sample and Study, found %', n; END IF;
+
+  SELECT count(*) INTO n
+  FROM "Meta"."Classes"
+  WHERE "Name" IN ('omics/ErasureRequest', 'omics/ConsentAttestation')
+    AND "DeletePolicy" = 'no_delete'::portal.meta_delete_policy;
+  IF n <> 2 THEN RAISE EXCEPTION 'expected no_delete on erasure/consent classes, found %', n; END IF;
+
+  SELECT count(*) INTO n
+  FROM pg_class c JOIN pg_namespace ns ON ns.oid = c.relnamespace
+  WHERE ns.nspname = 'portal' AND c.relname IN ('Patients', 'Samples') AND c.relrowsecurity;
+  IF n <> 2 THEN RAISE EXCEPTION 'expected RLS enabled on portal Patients and Samples, found %', n; END IF;
 
   -- History and UTC (GoliathApp #109-#113, GoliathOmics #116-#118): ledgers verify clean and no
   -- timestamp default or function stores a UTC wall clock. Skipped on an older pin.
