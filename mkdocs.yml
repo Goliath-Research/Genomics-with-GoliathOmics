@@ -1,0 +1,65 @@
+# MkDocs Material site for Course 2 (Goliath Research Academy).
+# Pushes to main publish https://goliath-research.github.io/Genomics-with-GoliathOmics/
+site_name: "Genomics with GoliathOmics"
+site_description: "Enterprise Platforms with GoliathApp · Course 2 · Goliath Research Academy"
+site_url: https://goliath-research.github.io/Genomics-with-GoliathOmics/
+repo_url: https://github.com/Goliath-Research/Genomics-with-GoliathOmics
+repo_name: Goliath-Research/Genomics-with-GoliathOmics
+docs_dir: _docs_build
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - "Lab & Data":
+      - "Hosted Labs": HOSTED_LABS.md
+      - "Data Provenance": data/README.md
+  - "Modules":
+      - "1. From GoliathApp to GoliathOmics": "1 - From GoliathApp to GoliathOmics/01_content.md"
+      - "2. The Genomics Lab End to End": "2 - The Genomics Lab End to End/02_content.md"
+      - "3. Assays, Analytes & Process Packs": "3 - Assays, Analytes & Process Packs/03_content.md"
+      - "4. Genome & Data Representations": "4 - Genome & Data Representations/04_content.md"
+      - "5. Alignment, Quantification & Search": "5 - Alignment, Quantification & Search/05_content.md"
+      - "6. From Alignments to Feature Matrices": "6 - From Alignments to Feature Matrices/06_content.md"
+      - "7. QC at Every Level": "7 - QC at Every Level/07_content.md"
+      - "8. Configuration as a Controlled Artifact": "8 - Configuration as a Controlled Artifact/08_content.md"
+      - "9. Workflows, Workers & the Execution Record": "9 - Workflows, Workers & the Execution Record/09_content.md"
+      - "10. Studies, Partitions & the Claim Gate": "10 - Studies, Partitions & the Claim Gate/10_content.md"
+      - "11. The Regulatory Landscape":
+          - "Guide": "11 - The Regulatory Landscape/11_content.md"
+          - "Glossary": "11 - The Regulatory Landscape/glossary.md"
+      - "12. Audit History, Evidence Package & Capstone":
+          - "Guide": "12 - Audit History, Evidence Package & Capstone/12_content.md"
+          - "Evidence Package Template": "12 - Audit History, Evidence Package & Capstone/evidence_package_template.md"
+          - "Part 11 Gap Matrix": "12 - Audit History, Evidence Package & Capstone/part11_gap_matrix.md"
+  - "Workflow Diagrams (44)":
+      - "Overview": diagrams/index.md
+      - "All 44 Diagrams": diagrams/catalog.md
+
+plugins:
+  - search
+  - mermaid2:
+      version: 9.4.3
+      arguments:
+        theme: default
+        securityLevel: loose
+        startOnLoad: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid

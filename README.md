@@ -2,6 +2,8 @@
 
 *Enterprise Platforms with GoliathApp · Course 2 · Goliath Research Academy*
 
+**Online edition:** [goliath-research.github.io/Genomics-with-GoliathOmics](https://goliath-research.github.io/Genomics-with-GoliathOmics/) · Also listed under [Goliath Research Academy](https://www.goliathresearch.com/academy/) (avocational, non-credit self-study).
+
 > **Status (Dec 2026).** All twelve module guides, the Marimo notebooks for Modules 3–8 and 10,
 > and the lab are written. The lab is a disposable PostgreSQL 19 database seeded with the
 > official GoliathApp and GoliathOmics apply and seed scripts, plus the GoliathApp portal run
@@ -32,7 +34,7 @@ SQL lab scripts, and pytest checks.
 
 ## Prerequisites
 
-* *GoliathApp* (Course 1 of this series, in preparation): Meta classes and objects, actions as
+* [GoliathApp: Enterprise Application Concepts](https://goliath-research.github.io/GoliathApp-Enterprise-Concepts/) ([repository](https://github.com/Goliath-Research/GoliathApp-Enterprise-Concepts)) — Course 1 of this series: Meta classes and objects, actions as
   class methods, scopes and roles, the portal.
 * *PostgreSQL with Python* (Relational Databases with Python, Course 2): SQL, transactions,
   Docker Compose labs.
@@ -144,7 +146,7 @@ Module 11.
 
 ## Course series
 
-1. *GoliathApp* (in preparation)
+1. [GoliathApp: Enterprise Application Concepts](https://goliath-research.github.io/GoliathApp-Enterprise-Concepts/) ([repository](https://github.com/Goliath-Research/GoliathApp-Enterprise-Concepts))
 2. **Genomics with GoliathOmics** (this course)
 
 ## Institutional & Disclosure Notice
