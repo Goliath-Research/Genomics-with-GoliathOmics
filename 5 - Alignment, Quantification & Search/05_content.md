@@ -34,13 +34,15 @@ SamplePrep has four `alignmentMode` values and five align executors
 
 | `alignmentMode` | Action | Engine | Typical procedure |
 |---|---|---|---|
-| `linear` | `sample.parabricks_fq2bam` | Clara Parabricks `fq2bam_meth` (`actionConfig.parabricks.engine: parabricks`) | `buffy_wgbs_linear_gene_fc` |
-| `linear` | `sample.parabricks_fq2bam` | GoliathAlign `MojoFq2bamMeth` (`engine: mojo`, Mojo 1.4 / MAX 27.1; SIMD FASTQ + pure-Mojo parallel BGZF BAM) | `buffy_wgbs_linear_mojo_gene_fc` |
+| `linear` | `sample.parabricks_fq2bam` | **`GoliathAlign` `MojoFq2bamMeth`** (`actionConfig.parabricks.engine: mojo`, **runner default**; Mojo 1.4 / MAX 27.1; SIMD FASTQ + `bgzf=libdeflate` default parallel BGZF BAM with pure-Mojo fallback) | `buffy_wgbs_linear_mojo_gene_fc` |
+| `linear` | `sample.parabricks_fq2bam` | Clara Parabricks `fq2bam_meth` (`engine: parabricks`, **optional NVIDIA-only**) | `buffy_wgbs_linear_gene_fc` |
 | `pangenome` | `sample.parabricks_giraffe` | Clara Parabricks Giraffe (stock, non-bisulfite) | — |
-| `pangenome_wgbs` | `sample.methylgrapher_wgbs_align` → `…_extract` | methylGrapher (`align_engine` `cpu_vg` default, `gpu_giraffe`, `mojo_giraffe`) | `buffy_wgbs_pangenome_gene_fc` |
+| `pangenome_wgbs` | `sample.methylgrapher_wgbs_align` → `…_extract` | methylGrapher (`align_engine` `cpu_vg` default, `gpu_giraffe`, `mojo_giraffe`; consolidated into unified `ubuntu:26.04` `goliath-worker` image) | `buffy_wgbs_pangenome_gene_fc` |
 | `nanopore_linear` | `sample.goliath_longread_align` | GoliathAlign `MojoLongReadAlign` (Mojo 1.4 `DeviceContext` — `nvidia` / `amd` / `cpu` & MAX plugins, preserves `MM`/`ML` tags) | `bacterial_ont_linear_motif` |
 
-The path is chosen by **configuration**: procedure → `alignmentMode` → the scope flags
+Note: `sample.parabricks_fq2bam` is the shared linear action code whose runner default is `GoliathAlign` (`engine: mojo`). On NVIDIA A100-SXM4-80GB (`dd9e7aa`), `GoliathAlign` completes simulated GRCh38 WGBS (`100k` pairs) in `15.5 s` (vs. Clara `158.8 s`), matches Clara `goliath-extractor` CpG β RMSE (`0.0782` vs. `0.0773`, `r=0.9763`), achieves `0.267%` `MAPQ 60` error (6.1× lower than Clara `1.629%`), and passes GATK 4.6.1.0 `STRICT` with `0` errors.
+
+The standalone `methylGrapher` image has been retired and consolidated into the unified `ubuntu:26.04` `goliath-worker` image (`ghcr.io/goliath-research/goliath-worker:latest`). The path is chosen by **configuration**: procedure → `alignmentMode` → the scope flags
 `usePangenome` / `useWgbsPangenome` (`seed_pipeline_scope_flags` in `pipeline_profiles.py`). The
 DomainProgram branches on those flags. Failure policy is explicit: a failed `pangenome_wgbs` sample
 stops; it is never silently re-run on another engine. The lab study in this course pins

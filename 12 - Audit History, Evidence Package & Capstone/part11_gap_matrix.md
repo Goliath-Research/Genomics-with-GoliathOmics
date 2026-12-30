@@ -8,7 +8,7 @@ Update the status column when a feature merges. This is a working matrix, not a 
 
 | Clause | Requirement (summary) | Platform evidence | Status |
 |---|---|---|---|
-| 11.10(a) | validated system | GoliathApp and GoliathOmics CI (PG18/PG19), course tests, validation evidence index | Available, partial: validation is a process you document |
+| 11.10(a) | validated system | GoliathApp and GoliathOmics CI (PostgreSQL 19 primary, PG18 fallback), course tests, validation evidence index | Available, partial: validation is a process you document |
 | 11.10(b) | accurate, complete copies | `fn_ledger_checkpoint()` heads (H1); no portal export of a run's evidence yet | Available (H1, GoliathApp #109) / Gap (export format) |
 | 11.10(c) | protect records, retention | append-only ledgers, authorized purge with tombstones (H1); retention policy `platform/RetentionPolicy` (H3); Meta DeletePolicy locks, soft-delete and restore | Available (GoliathApp #109, #111, lifecycle APIs; GoliathOmics PR-H) |
 | 11.10(d) | limit access | RBAC roles, scopes, inheritable NavTree grants, semantic `required_permission`; omics permissions registered by GoliathOmics PR #115 / PR-H; platform and Omics RLS on direct table access | Available with #115 and PR-H |
