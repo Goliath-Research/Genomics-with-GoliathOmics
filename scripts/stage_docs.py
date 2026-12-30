@@ -125,6 +125,13 @@ def stage() -> None:
     # Diagrams overview + embedded catalog of all 44 .mmd flowcharts
     _generate_diagram_catalog()
 
+    # Copy shared Goliath stylesheet into staged docs
+    css_src = ROOT / "docs_assets" / "stylesheets" / "goliath.css"
+    if css_src.is_file():
+        css_dest = OUT / "stylesheets" / "goliath.css"
+        css_dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(css_src, css_dest)
+
     count = sum(1 for _ in OUT.rglob("*.md"))
     print(f"Staged {count} Markdown pages into {OUT}")
 
